@@ -1,16 +1,21 @@
 # Experiment Log
 
-| Experiment | Method | Kaggle Recall@10 | Notebook |
-|---|---|---:|---|
-| 01 | BM25 baseline | 0.43629 | `01_bm25.ipynb` |
+All experiments use the same 2,000 validation queries (seed 42) and the full catalog of 50,000 products. Model selection uses validation Recall@10.
 
-## Experiment 02: TF-IDF retrieval
+| ID | Method | Validation Recall@1 | Validation Recall@10 | Validation Recall@100 | Kaggle Recall@10 | Notebook |
+|---|---|---:|---:|---:|---:|---|
+| 01 | BM25 baseline | 0.1705 | 0.4195 | 0.7515 | 0.43629 | `01_bm25.ipynb` |
+| 02 | TF-IDF | 0.1095 | 0.3305 | 0.7070 | 0.34605 | `02_tfidf.ipynb` |
+| 03 | BM25, title weight 3 | 0.1900 | 0.4375 | 0.7680 | 0.44928 | `01_bm25.ipynb` |
 
-Evaluated both methods on the same 2,000 validation queries against the full catalog of 50,000 products.
+## Experiment 03 title weight comparison
 
-| Method | Validation Recall@1 | Validation Recall@10 | Validation Recall@100 | Kaggle Recall@10 |
-|---|---:|---:|---:|---:|
-| BM25 | 0.1705 | 0.4195 | 0.7515 | 0.43629 |
-| TF-IDF | 0.1095 | 0.3305 | 0.7070 | 0.34605 |
+| Title weight | Validation Recall@1 | Validation Recall@10 | Validation Recall@100 |
+|---:|---:|---:|---:|
+| 1 (baseline) | 0.1705 | 0.4195 | 0.7515 |
+| 2 | 0.1845 | 0.4315 | 0.7675 |
+| 3 | 0.1900 | 0.4375 | 0.7680 |
+| 4 | 0.1860 | 0.4345 | 0.7635 |
+| 5 | 0.1840 | 0.4315 | 0.7655 |
 
-BM25 led TF-IDF by 8.90 percentage points on validation Recall@10 and 9.02 percentage points on Kaggle Recall@10.
+Title weight 3 improved Recall@10 over the baseline by 1.80 percentage points on validation and 1.30 percentage points on Kaggle.
