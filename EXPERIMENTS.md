@@ -8,7 +8,9 @@ All experiments use the same 2,000 validation queries (seed 42) and the full cat
 | 02 | TF-IDF | 0.1095 | 0.3305 | 0.7070 | 0.34605 | `02_tfidf.ipynb` |
 | 03 | BM25, title weight 3 | 0.1900 | 0.4375 | 0.7680 | 0.44928 | `01_bm25.ipynb` |
 | 04 | BM25, title weight 3, review IDF power 0.5 | 0.2290 | 0.5020 | 0.8325 | 0.50981 | `01_bm25.ipynb` |
-| 05 | Dense retrieval, BERT without fine-tuning | X | X | X | 0.02920 | `03_bert_dense_retrieval.ipynb` |
+| 05 | Dense retrieval, BERT without fine-tuning | 0.0045 | 0.0235 | 0.1080 | 0.02920 | `03_bert_dense_retreival.ipynb` |
+| 06 | Dense retrieval, BERT fine-tuned with contrastive loss | 0.1915 | 0.4765 | 0.8475 | 0.51394 | `04_bert_finetune.ipynb` |
+| 07 | Hybrid: Experiment 04 BM25 + Experiment 06 BERT (RRF, alpha 0.5) | 0.2855 | 0.6155 | 0.9080 | 0.64346 | `04_bert_finetune.ipynb` |
 
 ## Experiment 03 title weight comparison
 
@@ -47,3 +49,30 @@ Encoder: `bert-base-uncased`, masked mean pooling, L2-normalized embeddings, cos
 | Candidate union Recall@100 (BM25 or dense) | 0.8390 (BM25 alone: 0.8325) |
 
 The pretrained encoder was never trained to match reviews with products, so its embeddings barely separate the correct product from the other 49,999 (Recall@10 of 0.0235 against 0.5020 for BM25). Adding its top-100 to the BM25 candidates recovers only 13 queries. This result motivates fine-tuning the encoder with a learning-to-rank objective in the next experiment.
+
+## Experiment 06 fine-tuned BERT and Experiment 07 hybrid
+
+The Experiment 05 encoder (`bert-base-uncased`, masked mean pooling, L2-normalized) was fine-tuned on the 18,000 fit queries with the list-wise contrastive loss: in-batch negatives (31 per query) plus one BM25 hard negative sampled from BM25 ranks 1-30 and resampled every epoch. Batch 32, learning rate 2e-5 with 10% warmup, temperature 0.05, 3 epochs, bf16. Queries keep 40 words per review and 256 tokens; products keep 256 tokens. The best epoch on validation Recall@10 was kept.
+
+| Epoch | Loss | Validation Recall@1 | Validation Recall@10 | Validation Recall@100 | Minutes |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 0.8910 | 0.1645 | 0.4515 | 0.8210 | 7.7 |
+| 2 | 0.4217 | 0.1820 | 0.4660 | 0.8310 | 7.6 |
+| 3 | 0.3204 | 0.1915 | 0.4765 | 0.8475 | 7.6 |
+
+Fine-tuning raised validation Recall@10 from 0.0235 (Experiment 05) to 0.4765 and Kaggle Recall@10 from 0.02920 to 0.51394. Validation Recall@10 was still rising at epoch 3, so more epochs may help.
+
+On validation, fine-tuned BERT alone is below BM25 (0.4765 against 0.5020), but on Kaggle it is slightly above (0.51394 against 0.50981). The validation products are never seen in training, while some test products may also appear among the training products; the fine-tuned encoder can benefit from those, which would explain its larger gain from validation to Kaggle (+3.74 points against +0.79 for BM25).
+
+Experiment 07 fuses the BM25 ranking of Experiment 04 with the Experiment 06 ranking by reciprocal rank fusion, score = alpha / (60 + BM25 rank) + (1 - alpha) / (60 + BERT rank). alpha was chosen on validation Recall@10.
+
+| alpha (BM25 weight) | Validation Recall@1 | Validation Recall@10 | Validation Recall@100 |
+|---:|---:|---:|---:|
+| 0.3 | 0.2735 | 0.5860 | 0.8790 |
+| 0.4 | 0.2805 | 0.6085 | 0.9045 |
+| 0.5 | 0.2855 | 0.6155 | 0.9080 |
+| 0.6 | 0.2895 | 0.6075 | 0.8915 |
+| 0.7 | 0.2885 | 0.5885 | 0.8625 |
+| 0.8 | 0.2845 | 0.5610 | 0.8325 |
+
+The hybrid improved validation Recall@10 by 11.35 percentage points over BM25 alone (Experiment 04) and by 13.90 points over BERT alone. On Kaggle it improved by 13.37 points over Experiment 04 and by 12.95 points over Experiment 06. The two retrievers fail on different queries, so their combination outperforms both.
