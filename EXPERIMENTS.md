@@ -16,6 +16,8 @@ All experiments use the same 2,000 validation queries (seed 42) and the full cat
 | 09a | Hybrid: BM25 (k1 4, b 1.0) + Experiment 06 BERT (RRF, alpha 0.6) | 0.3030 | 0.6330 | 0.9150 | 0.65505 | `06_hybrid_one_to_one.ipynb` |
 | 09b | 09a + one-to-one assignment (tau 0.1, beta 2.0) | 0.3080 | 0.6455 | 0.9150 | 0.67227 | `06_hybrid_one_to_one.ipynb` |
 | 11 | Experiment 08 BERT + tuned BM25 (alpha 0.5) + one-to-one; training-review neighbours tested but not selected | 0.2970 | 0.6415 | 0.9220 | 0.67781 | `07_train_review_propagation.ipynb` |
+| 12a | Cross-encoder rerank (top-50) + RRF with first stage (w=0.5) | 0.3385 | 0.658 | 0.69825 |
+| 12b | 12a + one-to-one assignment (τ=0.1, β=2.0) | 0.287 | 0.666 | 0.68697 |
 
 ## Experiment 03 title weight comparison
 
@@ -159,3 +161,48 @@ Two validation views use the 2,000 validation instances, which the encoder never
 | 0.86 (q99) | 1.0% | 1.0% |
 
 The gate could not separate warm from cold queries: review sets of other products of the same kind are as similar as the review set of the same product. The encoder was trained to match reviews with product metadata, so review-to-review similarity is no stronger than review-to-metadata similarity (warm 0.3885 against 0.3845). Every setting with neighbours lowered the mean of cold and warm Recall@10, so the neighbours were not used (w = 0). The submitted ranking is therefore the Experiment 08 encoder with the tuned BM25 of Experiment 09 and one-to-one assignment, which improved Kaggle Recall@10 from 0.67227 (Experiment 09b) to 0.67781.
+
+## Experiment 12: Cross-encoder reranking (08_cross_encoder.ipynb)
+
+**Idea.** A bi-encoder encodes the reviews and the product separately, so the
+two texts never attend to each other. A cross-encoder reads them together
+(`[CLS] reviews [SEP] product [SEP]`) and outputs one relevance score. It is
+too slow to score all 50,000 products, so it only reranks the top-50
+candidates from the first stage (multi-stage ranking).
+
+**First stage.** Same as experiment 11: tuned BM25 (k1=4, b=1.0, title weight 3,
+review-aware query weights) and the experiment 08 bi-encoder, fused with RRF
+(α=0.5). Validation recall of the first stage: R@10 0.6345, R@50 0.855,
+R@100 0.922. R@50 is the upper bound for reranking.
+
+**Training.** bert-base-uncased with a linear scoring head. Each training group
+has the gold product plus 7 negatives sampled from the first-stage top-50
+(resampled every epoch). Loss: list-wise softmax cross-entropy over the
+8 candidates. Input: 30 words per review, 120 product words, max 384 tokens.
+2 epochs, batch of 8 groups (64 pairs), lr 2e-5, warmup 10%, bf16.
+About 30 minutes per epoch on an L4.
+
+| Epoch | Loss | Rerank R@1 | Rerank R@10 |
+|---|---|---|---|
+| 1 | 1.513 | 0.3165 | 0.624 |
+| 2 | 1.178 | 0.3200 | 0.631 |
+
+**Combination.** The cross-encoder alone improves R@1 (0.303 → 0.320) but not
+R@10 (0.6345 → 0.631). Fusing its ranking with the first-stage ranking by RRF
+works better; weight 0.5 was best on validation (R@1 0.3385, R@10 0.658).
+Higher cross-encoder weights decrease R@10 steadily (0.9: 0.639).
+
+**Results.** 12a (rerank + RRF) scored 0.69825 on Kaggle, the best so far
+(+0.020 over experiment 11). Adding one-to-one assignment (12b) improved
+validation R@10 (0.658 → 0.666) but lowered the Kaggle score to 0.68697.
+
+**Observations.**
+- The two stages make different errors: the cross-encoder is better at the
+  very top, the first stage is more robust in the top-10.
+- The loss was still decreasing at epoch 2, so the model is likely
+  under-trained.
+- One-to-one assignment helped on validation but hurt on test for the first
+  time. RRF scores are rank-based and nearly flat, so the "claim" of other
+  queries is a weaker signal; the test set may also violate the one-product-
+  per-query assumption more than the cold validation split does.
+  Decision: submit without one-to-one from now on.
