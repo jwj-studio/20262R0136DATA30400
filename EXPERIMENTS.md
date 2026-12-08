@@ -11,6 +11,8 @@ All experiments use the same 2,000 validation queries (seed 42) and the full cat
 | 05 | Dense retrieval, BERT without fine-tuning | 0.0045 | 0.0235 | 0.1080 | 0.02920 | `03_bert_dense_retreival.ipynb` |
 | 06 | Dense retrieval, BERT fine-tuned with contrastive loss | 0.1915 | 0.4765 | 0.8475 | 0.51394 | `04_bert_finetune.ipynb` |
 | 07 | Hybrid: Experiment 04 BM25 + Experiment 06 BERT (RRF, alpha 0.5) | 0.2855 | 0.6155 | 0.9080 | 0.64346 | `04_bert_finetune.ipynb` |
+| 09a | Hybrid: BM25 (k1 4, b 1.0) + Experiment 06 BERT (RRF, alpha 0.6) | 0.3030 | 0.6330 | 0.9150 | 0.65505 | `06_hybrid_one_to_one.ipynb` |
+| 09b | 09a + one-to-one assignment (tau 0.1, beta 2.0) | 0.3080 | 0.6455 | 0.9150 | 0.67227 | `06_hybrid_one_to_one.ipynb` |
 
 ## Experiment 03 title weight comparison
 
@@ -76,3 +78,34 @@ Experiment 07 fuses the BM25 ranking of Experiment 04 with the Experiment 06 ran
 | 0.8 | 0.2845 | 0.5610 | 0.8325 |
 
 The hybrid improved validation Recall@10 by 11.35 percentage points over BM25 alone (Experiment 04) and by 13.90 points over BERT alone. On Kaggle it improved by 13.37 points over Experiment 04 and by 12.95 points over Experiment 06. The two retrievers fail on different queries, so their combination outperforms both.
+
+## Experiment 09 tuned BM25 in the hybrid and one-to-one assignment
+
+No training; the saved Experiment 06 dense runs were reused.
+
+**09a.** The BM25 side of the hybrid was changed from the default k1 1.5, b 0.75 to k1 4, b 1.0 (title weight 3 and review IDF power 0.5 unchanged). BM25 alone improved from validation Recall@10 0.5020 to 0.5650. alpha was chosen again on validation.
+
+| alpha (BM25 weight) | Validation Recall@1 | Validation Recall@10 | Validation Recall@100 |
+|---:|---:|---:|---:|
+| 0.3 | 0.2695 | 0.5835 | 0.8840 |
+| 0.4 | 0.2880 | 0.6085 | 0.9075 |
+| 0.5 | 0.3015 | 0.6240 | 0.9195 |
+| 0.6 | 0.3030 | 0.6330 | 0.9150 |
+| 0.7 | 0.3110 | 0.6330 | 0.8905 |
+| 0.8 | 0.3090 | 0.6115 | 0.8755 |
+
+**09b.** Every test instance describes a different product, but each query is ranked independently, so some products appear near the top for many queries. For each candidate, the fused score s (divided by the query's best score) is lowered according to how strongly the other queries rank the same product:
+
+claim(q, d) = sum over queries q' != q of exp((s(q', d) - 1) / tau),  s'(q, d) = s(q, d) - beta * tau * log(1 + claim(q, d))
+
+A product that no other query retrieves keeps its score. tau and beta were chosen on validation (best five of 16 settings shown).
+
+| tau | beta | Validation Recall@1 | Validation Recall@10 |
+|---:|---:|---:|---:|
+| 0.10 | 2.0 | 0.3080 | 0.6455 |
+| 0.20 | 1.0 | 0.2985 | 0.6440 |
+| 0.10 | 1.0 | 0.3105 | 0.6405 |
+| 0.10 | 0.5 | 0.3115 | 0.6400 |
+| 0.20 | 0.5 | 0.3115 | 0.6400 |
+
+The tuned BM25 raised Kaggle Recall@10 by 1.16 points (0.64346 to 0.65505) and the one-to-one assignment by a further 1.72 points (to 0.67227). The assignment helped more on Kaggle than on validation (+1.25 points): the test set has 19,858 queries against 2,000 for validation, so products compete for many more queries. It changed the set of top-10 products for 98.5% of test queries.
