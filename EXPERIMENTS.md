@@ -11,6 +11,8 @@ All experiments use the same 2,000 validation queries (seed 42) and the full cat
 | 05 | Dense retrieval, BERT without fine-tuning | 0.0045 | 0.0235 | 0.1080 | 0.02920 | `03_bert_dense_retreival.ipynb` |
 | 06 | Dense retrieval, BERT fine-tuned with contrastive loss | 0.1915 | 0.4765 | 0.8475 | 0.51394 | `04_bert_finetune.ipynb` |
 | 07 | Hybrid: Experiment 04 BM25 + Experiment 06 BERT (RRF, alpha 0.5) | 0.2855 | 0.6155 | 0.9080 | 0.64346 | `04_bert_finetune.ipynb` |
+| 08 | Dense retrieval, BERT fine-tuned 6 epochs, batch 64 | 0.2115 | 0.5085 | 0.8660 | — | `05_bert_finetune_long.ipynb` |
+| 08h | Hybrid: Experiment 04 BM25 + Experiment 08 BERT (RRF, alpha 0.5) | 0.2870 | 0.6200 | 0.9135 | — | `05_bert_finetune_long.ipynb` |
 | 09a | Hybrid: BM25 (k1 4, b 1.0) + Experiment 06 BERT (RRF, alpha 0.6) | 0.3030 | 0.6330 | 0.9150 | 0.65505 | `06_hybrid_one_to_one.ipynb` |
 | 09b | 09a + one-to-one assignment (tau 0.1, beta 2.0) | 0.3080 | 0.6455 | 0.9150 | 0.67227 | `06_hybrid_one_to_one.ipynb` |
 
@@ -78,6 +80,32 @@ Experiment 07 fuses the BM25 ranking of Experiment 04 with the Experiment 06 ran
 | 0.8 | 0.2845 | 0.5610 | 0.8325 |
 
 The hybrid improved validation Recall@10 by 11.35 percentage points over BM25 alone (Experiment 04) and by 13.90 points over BERT alone. On Kaggle it improved by 13.37 points over Experiment 04 and by 12.95 points over Experiment 06. The two retrievers fail on different queries, so their combination outperforms both.
+
+## Experiment 08 longer training with a larger batch
+
+Same as Experiment 06 except 6 epochs instead of 3 and batch 64 instead of 32 (63 in-batch negatives per query instead of 31). Gradient checkpointing was enabled to fit batch 64 in 24 GB.
+
+| Epoch | Loss | Validation Recall@1 | Validation Recall@10 | Validation Recall@100 | Minutes |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 1.3426 | 0.1680 | 0.4540 | 0.8315 | 9.3 |
+| 2 | 0.5567 | 0.1925 | 0.4900 | 0.8600 | 9.3 |
+| 3 | 0.4073 | 0.1985 | 0.4910 | 0.8585 | 9.3 |
+| 4 | 0.3256 | 0.2040 | 0.4995 | 0.8610 | 9.3 |
+| 5 | 0.2719 | 0.2065 | 0.5050 | 0.8660 | 9.4 |
+| 6 | 0.2436 | 0.2115 | 0.5085 | 0.8660 | 9.3 |
+
+Validation Recall@10 of BERT alone improved from 0.4765 (Experiment 06) to 0.5085 and was still rising slowly at epoch 6. The loss starts higher than in Experiment 06 (1.34 against 0.89) because each query now competes with 127 products instead of 63.
+
+| alpha (BM25 weight) | Validation Recall@1 | Validation Recall@10 | Validation Recall@100 |
+|---:|---:|---:|---:|
+| 0.3 | 0.2765 | 0.6000 | 0.8935 |
+| 0.4 | 0.2805 | 0.6155 | 0.9150 |
+| 0.5 | 0.2870 | 0.6200 | 0.9135 |
+| 0.6 | 0.2905 | 0.6055 | 0.9010 |
+| 0.7 | 0.2880 | 0.5910 | 0.8650 |
+| 0.8 | 0.2885 | 0.5600 | 0.8325 |
+
+With the Experiment 04 BM25, the hybrid improved only slightly over Experiment 07 (0.6155 to 0.6200). Experiment 10 combines the Experiment 08 encoder with the tuned BM25 and one-to-one assignment of Experiment 09.
 
 ## Experiment 09 tuned BM25 in the hybrid and one-to-one assignment
 
