@@ -15,6 +15,7 @@ All experiments use the same 2,000 validation queries (seed 42) and the full cat
 | 08h | Hybrid: Experiment 04 BM25 + Experiment 08 BERT (RRF, alpha 0.5) | 0.2870 | 0.6200 | 0.9135 | — | `05_bert_finetune_long.ipynb` |
 | 09a | Hybrid: BM25 (k1 4, b 1.0) + Experiment 06 BERT (RRF, alpha 0.6) | 0.3030 | 0.6330 | 0.9150 | 0.65505 | `06_hybrid_one_to_one.ipynb` |
 | 09b | 09a + one-to-one assignment (tau 0.1, beta 2.0) | 0.3080 | 0.6455 | 0.9150 | 0.67227 | `06_hybrid_one_to_one.ipynb` |
+| 11 | Experiment 08 BERT + tuned BM25 (alpha 0.5) + one-to-one; training-review neighbours tested but not selected | 0.2970 | 0.6415 | 0.9220 | 0.67781 | `07_train_review_propagation.ipynb` |
 
 ## Experiment 03 title weight comparison
 
@@ -137,3 +138,24 @@ A product that no other query retrieves keeps its score. tau and beta were chose
 | 0.20 | 0.5 | 0.3115 | 0.6400 |
 
 The tuned BM25 raised Kaggle Recall@10 by 1.16 points (0.64346 to 0.65505) and the one-to-one assignment by a further 1.72 points (to 0.67227). The assignment helped more on Kaggle than on validation (+1.25 points): the test set has 19,858 queries against 2,000 for validation, so products compete for many more queries. It changed the set of top-10 products for 98.5% of test queries.
+
+## Experiment 11 training reviews as neighbours (label propagation) + 10
+
+Each training review set was treated as a node labelled with its product, and a query received the products of its most similar training review sets as extra candidates (cosine similarity of the Experiment 08 encoder, and BM25 over review text). A query-level gate added these candidates only when the closest training review set had similarity above a threshold.
+
+Two validation views use the 2,000 validation instances, which the encoder never saw. Cold: the query is all five reviews and the neighbour pool (18,000 fit review sets) does not contain its product. Warm: the query is reviews 1-3 and reviews 4-5 are added to the pool, mimicking a test product that has training reviews.
+
+| Ranking | Cold Recall@10 | Warm Recall@10 |
+|---|---:|---:|
+| BM25 (reviews vs metadata) | 0.5650 | 0.4600 |
+| BERT (reviews vs metadata) | 0.5085 | 0.3845 |
+| BERT neighbours (reviews vs training reviews) | 0.0000 | 0.3885 |
+| BM25 neighbours (reviews vs training reviews) | 0.0000 | 0.2160 |
+
+| Gate threshold (quantile of cold top-1 similarity) | Cold queries passing | Warm queries passing |
+|---|---:|---:|
+| 0.71 (q50) | 50.0% | 48.4% |
+| 0.81 (q90) | 10.0% | 8.4% |
+| 0.86 (q99) | 1.0% | 1.0% |
+
+The gate could not separate warm from cold queries: review sets of other products of the same kind are as similar as the review set of the same product. The encoder was trained to match reviews with product metadata, so review-to-review similarity is no stronger than review-to-metadata similarity (warm 0.3885 against 0.3845). Every setting with neighbours lowered the mean of cold and warm Recall@10, so the neighbours were not used (w = 0). The submitted ranking is therefore the Experiment 08 encoder with the tuned BM25 of Experiment 09 and one-to-one assignment, which improved Kaggle Recall@10 from 0.67227 (Experiment 09b) to 0.67781.
