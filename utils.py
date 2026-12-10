@@ -90,12 +90,13 @@ def clean_text(text):
     return _SPACE.sub(" ", text).strip().lower()
 
 
-def product_text(item, title_weight=1):
+def product_text(item, title_weight=1, store_weight=1):
     """
     One document = title + store + features + description of one product.
-    Repeating the title `title_weight` times gives it more weight in BM25.
+    Repeating title/store gives them higher weight in BM25.
     """
-    parts = [item["title"]] * title_weight + [item["store"], item["features"], item["description"]]
+    parts = ([item["title"]] * title_weight + [item["store"]] * store_weight
+             + [item["features"], item["description"]])
     return clean_text(" ".join(p for p in parts if p))
 
 
@@ -131,9 +132,9 @@ class BM25Retriever:
         stopwords   : remove English stopwords ("the", "and", "it", ...)
     """
 
-    def __init__(self, k1=1.5, b=0.75, title_weight=1, query_tf="raw", stopwords=True):
+    def __init__(self, k1=1.5, b=0.75, title_weight=1, store_weight=1, query_tf="raw", stopwords=True):
         self.k1, self.b = k1, b
-        self.title_weight, self.query_tf = title_weight, query_tf
+        self.title_weight, self.store_weight, self.query_tf = title_weight, store_weight, query_tf
         self.stopwords = stopwords
         self.vectorizer = CountVectorizer(
             token_pattern=r"[a-z0-9]+",                     # lowercase letters and digits
@@ -143,7 +144,7 @@ class BM25Retriever:
 
     def fit(self, catalog):
         """Tokenise the catalog once and build the BM25 document matrix."""
-        docs = [product_text(c, self.title_weight) for c in catalog]
+        docs = [product_text(c, self.title_weight, self.store_weight) for c in catalog]
         self.tf = self.vectorizer.fit_transform(docs).tocsr().astype(np.float32)   # raw counts f(t,d)
         return self.reweight(self.k1, self.b)
 
@@ -165,7 +166,8 @@ class BM25Retriever:
         return self
 
     def params(self):
-        return {"k1": self.k1, "b": self.b, "title_weight": self.title_weight, "query_tf": self.query_tf,
+        return {"k1": self.k1, "b": self.b, "title_weight": self.title_weight,
+                "store_weight": self.store_weight, "query_tf": self.query_tf,
                 "stopwords": self.stopwords}
 
     def search(self, query_texts, top_k=200, chunk=500):
@@ -216,6 +218,14 @@ class BM25Retriever:
             S = (q[s:s + chunk] @ self.doc_matrix_T).toarray()              # [chunk, n_docs]
             topk[s:s + chunk], scores[s:s + chunk] = topk_from_scores(S, top_k)
         return topk, scores
+
+    def score_candidates(self, q, candidates):
+        """Exact BM25 score for each (query i, candidates[i, j]) pair without dense [N, 50k] expansion."""
+        doc_rows = self.doc_matrix_T.T.tocsr()                              # [n_docs, vocab]
+        out = np.zeros(candidates.shape, dtype=np.float32)
+        for i in range(len(candidates)):
+            out[i] = (q[i] @ doc_rows[candidates[i]].T).toarray().ravel()
+        return out
 
 
 def topk_from_scores(S, top_k):
@@ -340,3 +350,75 @@ def show_example(instance, topk_row, catalog, gold=None, top_n=3, max_chars=160)
     for r, j in enumerate(topk_row[:top_n], start=1):
         mark = "  <-- gold" if gold is not None and j == gold else ""
         print(f"  {r}. {catalog[j]['item_id']} | {catalog[j]['title'][:max_chars]}{mark}")
+
+
+# =============================================================================
+# Fusion, Assignment & Statistical Comparison
+# =============================================================================
+def rrf(ranked_lists, weights, k=100, c=60):
+    """Reciprocal Rank Fusion over multiple [n_queries, K] index arrays."""
+    n = len(ranked_lists[0])
+    fused = np.zeros((n, k), dtype=np.int32)
+    fused_scores = np.zeros((n, k), dtype=np.float32)
+    for i in range(n):
+        score = {}
+        for run, w in zip(ranked_lists, weights):
+            for rank, row in enumerate(run[i], start=1):
+                score[int(row)] = score.get(int(row), 0.0) + w / (c + rank)
+        best = sorted(score.items(), key=lambda x: (-x[1], x[0]))[:k]
+        fused[i, :len(best)] = [row for row, _ in best]
+        fused_scores[i, :len(best)] = [s for _, s in best]
+    return fused, fused_scores
+
+
+def capacity_sinkhorn(cands, logits, n_items, T=1.0, iters=50, miss_logit=None, banned_items=None):
+    """
+    Capacity-constrained Sinkhorn assignment over candidate matrices [N, K].
+    Row sum = 1 (each query selects one product or the dummy miss bucket).
+    Column sum <= 1 (each product can absorb at most 1 unit of probability mass across queries).
+    """
+    z = np.asarray(logits, dtype=np.float64) / float(T)
+    K = cands.shape[1]
+    if banned_items is not None:
+        mask = np.isin(cands, banned_items)
+        z = np.where(mask, -1e9, z)
+    if miss_logit is not None:
+        miss_col = np.full((len(z), 1), float(miss_logit), dtype=np.float64)
+        z_ext = np.concatenate([z, miss_col], axis=1)
+    else:
+        z_ext = z
+
+    z_ext = z_ext - z_ext.max(axis=1, keepdims=True)
+    P = np.exp(z_ext)
+    P /= np.maximum(P.sum(axis=1, keepdims=True), 1e-12)
+    P_orig = P[:, :K].copy()
+
+    for _ in range(iters):
+        col = np.bincount(cands.ravel(), weights=P[:, :K].ravel(), minlength=n_items)
+        scale = np.minimum(1.0, 1.0 / np.maximum(col, 1e-12))
+        P[:, :K] *= scale[cands]
+        P /= np.maximum(P.sum(axis=1, keepdims=True), 1e-12)
+
+    return P[:, :K].astype(np.float32), P_orig.astype(np.float32)
+
+
+def compare_recall10(topk_new, topk_ref, gold, n_boot=2000, seed=SEED):
+    """Paired Recall@10 comparison: gained, lost, net, delta and 95% bootstrap CI."""
+    hit_new = (topk_new[:, :10] == np.asarray(gold)[:, None]).any(axis=1).astype(np.int32)
+    hit_ref = (topk_ref[:, :10] == np.asarray(gold)[:, None]).any(axis=1).astype(np.int32)
+    diff = hit_new - hit_ref
+    gained = int((diff == 1).sum())
+    lost = int((diff == -1).sum())
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(diff), size=(n_boot, len(diff)))
+    boot_deltas = diff[idx].mean(axis=1)
+    lo, hi = np.percentile(boot_deltas, [2.5, 97.5])
+    return {
+        "r10_ref": float(hit_ref.mean()),
+        "r10_new": float(hit_new.mean()),
+        "delta": float(diff.mean()),
+        "gained": gained,
+        "lost": lost,
+        "net": gained - lost,
+        "ci95": (float(lo), float(hi)),
+    }

@@ -16,8 +16,8 @@ All experiments use the same 2,000 validation queries (seed 42) and the full cat
 | 09a | Hybrid: BM25 (k1 4, b 1.0) + Experiment 06 BERT (RRF, alpha 0.6) | 0.3030 | 0.6330 | 0.9150 | 0.65505 | `06_hybrid_one_to_one.ipynb` |
 | 09b | 09a + one-to-one assignment (tau 0.1, beta 2.0) | 0.3080 | 0.6455 | 0.9150 | 0.67227 | `06_hybrid_one_to_one.ipynb` |
 | 11 | Experiment 08 BERT + tuned BM25 (alpha 0.5) + one-to-one; training-review neighbours tested but not selected | 0.2970 | 0.6415 | 0.9220 | 0.67781 | `07_train_review_propagation.ipynb` |
-| 12a | Cross-encoder rerank (top-50) + RRF with first stage (w=0.5) | 0.3385 | 0.658 | 0.69825 |
-| 12b | 12a + one-to-one assignment (τ=0.1, β=2.0) | 0.287 | 0.666 | 0.68697 |
+| 12a | Cross-encoder rerank (top-50) + RRF with first stage (w=0.5) | 0.3385 | 0.6580 | — | 0.69825 | `08_cross_encoder.ipynb` |
+| 12b | 12a + one-to-one assignment (τ=0.1, β=2.0) | 0.2870 | 0.6660 | — | 0.68697 | `08_cross_encoder.ipynb` |
 
 ## Experiment 03 title weight comparison
 
