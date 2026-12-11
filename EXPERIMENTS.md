@@ -18,6 +18,8 @@ All experiments use the same 2,000 validation queries (seed 42) and the full cat
 | 11 | Experiment 08 BERT + tuned BM25 (alpha 0.5) + one-to-one; training-review neighbours tested but not selected | 0.2970 | 0.6415 | 0.9220 | 0.67781 | `07_train_review_propagation.ipynb` |
 | 12a | Cross-encoder rerank (top-50) + RRF with first stage (w=0.5) | 0.3385 | 0.6580 | — | 0.69825 | `08_cross_encoder.ipynb` |
 | 12b | 12a + one-to-one assignment (τ=0.1, β=2.0) | 0.2870 | 0.6660 | — | 0.68697 | `08_cross_encoder.ipynb` |
+| 15a | ELECTRA-base Top-100 CE (512tok Salience, G=16, LCE+BCE) + 5-fold OOF LR meta-reranker | 0.4025 | 0.7340 | 0.9445 | 0.75425 | `12_cross_encoder_electra.ipynb` |
+| 15b | 15a + val+test joint-simulated capacity Sinkhorn (T_mult=1.0, lam=0.25) | 0.4070 | 0.7365 | 0.9445 | 0.75667 | `12_cross_encoder_electra.ipynb` |
 
 ## Experiment 03 title weight comparison
 
