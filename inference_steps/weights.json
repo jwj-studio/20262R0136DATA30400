@@ -1,0 +1,344 @@
+{
+  "01_retrieval_ce.zip": {
+    "bytes": 1747090506,
+    "sha256": "4fe6d36e78cc340d1994e60ec06529293e90d3bac7f6e8395f42f98583ca4195",
+    "members": {
+      "outputs/36_bert_electra_only/bert_dense.safetensors": {
+        "bytes": 435588744,
+        "sha256": "f56947272959c74b7c70f582cbf809eea4220369ea67592dd485620fb10976f5"
+      },
+      "outputs/36_bert_electra_only/bert_dense_warm.safetensors": {
+        "bytes": 435588744,
+        "sha256": "4476a05cca9850bfca13d7ed6aac653fa27178fab7075a3fc840aad79eb7a17e"
+      },
+      "outputs/36_bert_electra_only/bert_ce.safetensors": {
+        "bytes": 437956140,
+        "sha256": "2cfdbfadeb9faa739484e8aa65d2fa3511f07af5e7b70e01502aa18bafd74f41"
+      },
+      "outputs/36_bert_electra_only/electra_ce.safetensors": {
+        "bytes": 437956140,
+        "sha256": "d49641f7acac3f25167ecdc4c3dc468b44a366cc2173792bdd5909e3575e50b6"
+      }
+    }
+  },
+  "02_roberta.zip": {
+    "bytes": 1421491464,
+    "sha256": "cf336cea157b201e3dc16cad18faf25d53b9a72619eeae4995036f3cc8c29490",
+    "members": {
+      "outputs/37_roberta/roberta_ce.safetensors": {
+        "bytes": 1421491284,
+        "sha256": "1b004d8d7c59a05f038c174fb4290db504263d50a4cdc7faaca6410b9f8ad405"
+      }
+    }
+  },
+  "03_category.zip": {
+    "bytes": 1317549508,
+    "sha256": "e434b790def21e9e6309ac7922029f3672e3a6d04a6fd389a92457cf74aefb33",
+    "members": {
+      "outputs/39_joint_aspect/joint.safetensors": {
+        "bytes": 438580812,
+        "sha256": "5bd2545d2a3f95e81c27f52db87bd0d2a02e52680199afe190e479bf3bd62ce3"
+      },
+      "outputs/39_joint_aspect/latent.safetensors": {
+        "bytes": 435608216,
+        "sha256": "109d4e17c80058ea43de845a6836b4e6e774a92b3f7d95335e9b6a90b2bb3a7d"
+      },
+      "outputs/39_joint_aspect/category43/exp43.safetensors": {
+        "bytes": 2979424,
+        "sha256": "e14e85cb1f7bd6adf0cc043ad3bdf53e469ffcebf590a1cabd7a39ce01dd4995"
+      },
+      "outputs/39_joint_aspect/full49/gnn.safetensors": {
+        "bytes": 440380368,
+        "sha256": "5517a7653cd16fc808da0b2e49462287b36de63c6d72bbaef3fc8a3513ab31ec"
+      }
+    }
+  },
+  "04_review.zip": {
+    "bytes": 1744723154,
+    "sha256": "427b0a29999337c548caab78c3e0361b82810a123537fa990cd13ce2960ab133",
+    "members": {
+      "outputs/39_joint_aspect/warm67/review69.safetensors": {
+        "bytes": 435588744,
+        "sha256": "d5332ca685f2ac6c820f1f605e5c45da8ede7284652eb8a7f1d5871d5903d74f"
+      },
+      "outputs/39_joint_aspect/warm67/review70_1.safetensors": {
+        "bytes": 437956140,
+        "sha256": "497401a9afa4d446bb84f78c0acee05790370fc19dfeaa8dc0694d87a194bd85"
+      },
+      "outputs/39_joint_aspect/expand72/review73/review73.safetensors": {
+        "bytes": 435588744,
+        "sha256": "8aa7e86c6fe8a77c4786cbf73801800cb4663e4e11f7180258dd4a743ef071b5"
+      },
+      "outputs/39_joint_aspect/expand72/review73/review74.safetensors": {
+        "bytes": 435588744,
+        "sha256": "aeca461805731671b893c10e57f285b21939b655a5706365aecd90739798bdca"
+      }
+    }
+  },
+  "05_review_roberta.zip": {
+    "bytes": 1421491506,
+    "sha256": "6f41c4eeafa54a36fa40b4cdd992bb07927d827e1fe5973ea95e83b3ecf0174f",
+    "members": {
+      "outputs/39_joint_aspect/expand72/review73/review75.safetensors": {
+        "bytes": 1421491284,
+        "sha256": "29e082364e5e7cbdd772e87654035266d2a0280109c97721f21c9b580bb9fa07"
+      }
+    }
+  },
+  "06_full.zip": {
+    "bytes": 873545202,
+    "sha256": "2d7f3364a05317a9b4cbdee40435da8ed5246d3012b321359252c0765793dba0",
+    "members": {
+      "outputs/final89/dense89.safetensors": {
+        "bytes": 435588744,
+        "sha256": "3ab7c6fb6304a77f640d5c34c860147e7a6bf7c33906919b81f03846518dc88f"
+      },
+      "outputs/final89/electra89.safetensors": {
+        "bytes": 437956140,
+        "sha256": "2cd5f1a53100d60700b647e885fd4098bd968d22b91b592828dc44973b9d2176"
+      }
+    }
+  },
+  "07_fusion.zip": {
+    "bytes": 5116056,
+    "sha256": "fa1e958784dd31cfcc677688f3de1d33d538efc0f832c39d67e0de8779b6559e",
+    "members": {
+      "outputs/39_joint_aspect/review55/mean55_42.safetensors": {
+        "bytes": 7792,
+        "sha256": "e39aa14c7a88cc137b1eb89a202ec6aae96f1dc532b564c7359adb6cf3554e9b"
+      },
+      "outputs/39_joint_aspect/rank_models/alt_42_0.txt": {
+        "bytes": 146056,
+        "sha256": "639312377c535909c0bea6eb40ea1009be3ec2731bfb06ed8e7e4172cc8b7a6d"
+      },
+      "outputs/39_joint_aspect/attr51/control_0_42.txt": {
+        "bytes": 146426,
+        "sha256": "a259f1cb467eb114b9e6f731c25e6f575a07463aae3058243c692f8216e9ee15"
+      },
+      "outputs/39_joint_aspect/rank_models/alt_42_1.txt": {
+        "bytes": 145939,
+        "sha256": "ddd5701a437968e3498a874b661f4baa425cebff81e023eb15e16b1694a15114"
+      },
+      "outputs/39_joint_aspect/attr51/control_1_42.txt": {
+        "bytes": 146251,
+        "sha256": "3d4308d63b32af2ae59d186e04e9cacdd46ccc8e935abef4a666ea468d42d010"
+      },
+      "outputs/39_joint_aspect/rank_models/alt_42_2.txt": {
+        "bytes": 146100,
+        "sha256": "f11aaacb1c8a965a68e90ae6ca3fc3a814c3a145d678af00b7466ecde2c481dc"
+      },
+      "outputs/39_joint_aspect/attr51/control_2_42.txt": {
+        "bytes": 146421,
+        "sha256": "30c692329f7d3fb6c81f9334ab3cdd6dbdf45bfc949cad79d61b573e0056090f"
+      },
+      "outputs/39_joint_aspect/rank_models/alt_42_3.txt": {
+        "bytes": 146174,
+        "sha256": "887bead23a9f8b3155354ab1a26041ab99a7bb85bcced494eeb6846ea5e24f36"
+      },
+      "outputs/39_joint_aspect/attr51/control_3_42.txt": {
+        "bytes": 146568,
+        "sha256": "fed723265d36884b09986140135835899b59435c8f181d1feab6dae03b2c5b6d"
+      },
+      "outputs/39_joint_aspect/rank_models/alt_42_4.txt": {
+        "bytes": 146074,
+        "sha256": "05226fdf13ac708c7eba1e6c0b27bd2d01437a5dfecb42a4018de167e559a8c9"
+      },
+      "outputs/39_joint_aspect/attr51/control_4_42.txt": {
+        "bytes": 146391,
+        "sha256": "288fa700721bc3d1e9e0384366d96261ee736e6b99b7853d7b82402c767835b6"
+      },
+      "outputs/39_joint_aspect/review55/mean55_7.safetensors": {
+        "bytes": 7792,
+        "sha256": "acac9385a8634bb02bf891207c448e99cc34c6b44b25e7c999384e7f66d6e471"
+      },
+      "outputs/39_joint_aspect/rank_models/alt_7_0.txt": {
+        "bytes": 146061,
+        "sha256": "8317df8f29cd9ad6a4a63a72d9ccc8a6e254b632361473ca0a5a9bb57cf4c745"
+      },
+      "outputs/39_joint_aspect/attr51/control_0_7.txt": {
+        "bytes": 146351,
+        "sha256": "3dd431454893d327445eb6625edb60b415bdbf4ef57d29f10a50e4ba61fc58cb"
+      },
+      "outputs/39_joint_aspect/rank_models/alt_7_1.txt": {
+        "bytes": 145985,
+        "sha256": "3d2471d1451fa348d183b374edbc76139aac68107ff8d08e03a8f00a360b3261"
+      },
+      "outputs/39_joint_aspect/attr51/control_1_7.txt": {
+        "bytes": 146340,
+        "sha256": "ab3f765fec5d46999e3ad2dec242d020b73aed8e138fd40d48f7cafd30071478"
+      },
+      "outputs/39_joint_aspect/rank_models/alt_7_2.txt": {
+        "bytes": 146013,
+        "sha256": "040dee4f049bfada6e080eacef0eabafd63e8e64381b1ec90438ce53c5a3f48d"
+      },
+      "outputs/39_joint_aspect/attr51/control_2_7.txt": {
+        "bytes": 146324,
+        "sha256": "bf9998bdb839d5a807fb3623272a8c31dd42ad70241790e48fd3d4af73bf3bb9"
+      },
+      "outputs/39_joint_aspect/rank_models/alt_7_3.txt": {
+        "bytes": 146216,
+        "sha256": "f7a6cf58a5eeed4ab28745aaae90a2c8c05fd91a88882fbb7d1f18d96f4bcbd9"
+      },
+      "outputs/39_joint_aspect/attr51/control_3_7.txt": {
+        "bytes": 146389,
+        "sha256": "49245eb39900289bd088e599bacb29721ae2574ffa4d9d7e122ad7cb547d8712"
+      },
+      "outputs/39_joint_aspect/rank_models/alt_7_4.txt": {
+        "bytes": 146024,
+        "sha256": "4356aeee23dc0b805136a916210decdc4c9f7ddc217117fdc05b14ed596201c8"
+      },
+      "outputs/39_joint_aspect/attr51/control_4_7.txt": {
+        "bytes": 146286,
+        "sha256": "ff61a5a469f327d74a1ae3d947074874daf49c07eb532c6bf75341ac83eaebb8"
+      },
+      "outputs/39_joint_aspect/review55/mean55_123.safetensors": {
+        "bytes": 7792,
+        "sha256": "025e37e7e8072dd5dac40a168e5e466c8aad80c1914a9a69896112f8f15e4b63"
+      },
+      "outputs/39_joint_aspect/rank_models/alt_123_0.txt": {
+        "bytes": 146099,
+        "sha256": "62efb5178629abf8abf943f3fdd8437da25ad3d73406683628953e206ceefb86"
+      },
+      "outputs/39_joint_aspect/attr51/control_0_123.txt": {
+        "bytes": 146299,
+        "sha256": "29df971f36a0ade13d2dc33180fc207345db86f334dc36bf97a5d14337761b82"
+      },
+      "outputs/39_joint_aspect/rank_models/alt_123_1.txt": {
+        "bytes": 145999,
+        "sha256": "f6ecbc34c690507b59385b45a406635f38cddc7792a45eae4593ff84b5d883e1"
+      },
+      "outputs/39_joint_aspect/attr51/control_1_123.txt": {
+        "bytes": 146220,
+        "sha256": "4d02cdc0e178edafb4f4bfae3f2dcf2a7e3a17c06b9c745dc2f313e134994388"
+      },
+      "outputs/39_joint_aspect/rank_models/alt_123_2.txt": {
+        "bytes": 146043,
+        "sha256": "fe3881347f2272655e1b334df6e49dfd17577fee3608fff8dc14a9e286cc70f4"
+      },
+      "outputs/39_joint_aspect/attr51/control_2_123.txt": {
+        "bytes": 146451,
+        "sha256": "ed3c41ae75e4ff11be0d7836e6f1d0419f2b638919d690306fc10859d687a5af"
+      },
+      "outputs/39_joint_aspect/rank_models/alt_123_3.txt": {
+        "bytes": 146171,
+        "sha256": "559669313b9261683217e08e6aeae90350c4f62a64c2cd5379819c695cba965b"
+      },
+      "outputs/39_joint_aspect/attr51/control_3_123.txt": {
+        "bytes": 146341,
+        "sha256": "e5f50fe100ddfa480d793dba8090ff1a3c0f1f9fb7d396c9bbf7f52daace7787"
+      },
+      "outputs/39_joint_aspect/rank_models/alt_123_4.txt": {
+        "bytes": 146000,
+        "sha256": "1bbb9b7ebba10d4c7afd4561e594a810316775a270d37b3a920141cd2e2cff83"
+      },
+      "outputs/39_joint_aspect/attr51/control_4_123.txt": {
+        "bytes": 146290,
+        "sha256": "fcbd04c64fa8835fce2b6e930b9aee883e80c02eb895a2fc7f2c9573e7ea7b1d"
+      },
+      "outputs/39_joint_aspect/attr51/attr.txt": {
+        "bytes": 185401,
+        "sha256": "bcf80fe40b4196f523d76140c853ec83a92d865dfd1e830d1e098964229d208f"
+      },
+      "outputs/39_joint_aspect/review55/pca.npz": {
+        "bytes": 396780,
+        "sha256": "c053b89916e25a5601c386ea8018bb3e8b62c89040deba69d72570e2fa38ec3f"
+      },
+      "outputs/39_joint_aspect/mining61/calibration65.npy": {
+        "bytes": 152,
+        "sha256": "88471be91f9390197773ea415bee0997614b3e45e7390906ec13c27edbfbfc27"
+      },
+      "outputs/39_joint_aspect/expand72/calibration72.npz": {
+        "bytes": 940,
+        "sha256": "c131a90fb94f9df5ca6a058d3c637f8a521dd73f1df9ae3e17a0a858f65ec249"
+      },
+      "outputs/39_joint_aspect/expand72/review73/params77.npz": {
+        "bytes": 2920,
+        "sha256": "0672657ba7b8d07d7e967e14fd36167088ee879332f5ba733bd979bfdb7db000"
+      },
+      "outputs/39_joint_aspect/expand72/search78/extra/linear83.npy": {
+        "bytes": 616,
+        "sha256": "7b1dc83cc0e8e401d85e56e268964d237e8f5fc715922f3d21002358ef01c53b"
+      },
+      "outputs/39_joint_aspect/expand72/search78/extra/tree83.txt": {
+        "bytes": 112631,
+        "sha256": "58d969ed1859375435bf8c91f182fa36ae1c54f1c34536d9eae157bac46a14fc"
+      }
+    }
+  },
+  "08_public_bert_electra.zip": {
+    "bytes": 881959936,
+    "sha256": "3b0b198c82eb8c8d4a26bef0414d097190bfd04330fbefd03523243072f4d710",
+    "members": {
+      "outputs/36_bert_electra_only/bert/config.json": {
+        "bytes": 570,
+        "sha256": "7160e1553ad2ca51d8c1cb066be533db31826e12d173824c1bb0cb1a4f187d20"
+      },
+      "outputs/36_bert_electra_only/bert/model.safetensors": {
+        "bytes": 440449768,
+        "sha256": "68d45e234eb4a928074dfd868cead0219ab85354cc53d20e772753c6bb9169d3"
+      },
+      "outputs/36_bert_electra_only/bert/tokenizer.json": {
+        "bytes": 466062,
+        "sha256": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98"
+      },
+      "outputs/36_bert_electra_only/bert/tokenizer_config.json": {
+        "bytes": 48,
+        "sha256": "a025160ef0431f1a392f6f050c1310f4c5d9fb6f275932dbccba73c4d214bf10"
+      },
+      "outputs/36_bert_electra_only/bert/vocab.txt": {
+        "bytes": 231508,
+        "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+      },
+      "outputs/36_bert_electra_only/electra_base/config.json": {
+        "bytes": 666,
+        "sha256": "0a2f56f315dfa0c24d29126fc645031dedb65789c8ac73df486404501c4cdabb"
+      },
+      "outputs/36_bert_electra_only/electra_base/pytorch_model.bin": {
+        "bytes": 440343552,
+        "sha256": "ff381b988006468d184eb8c1c090be15553155daa960587e8d86465969f1a0c1"
+      },
+      "outputs/36_bert_electra_only/electra_base/tokenizer.json": {
+        "bytes": 466062,
+        "sha256": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98"
+      },
+      "outputs/36_bert_electra_only/electra_base/tokenizer_config.json": {
+        "bytes": 48,
+        "sha256": "a025160ef0431f1a392f6f050c1310f4c5d9fb6f275932dbccba73c4d214bf10"
+      }
+    }
+  },
+  "09_public_roberta.zip": {
+    "bytes": 1424412922,
+    "sha256": "c2eef1eb451d779c034b0c62ca9e7a017d186df1f904ec6613afa50b9a7adc30",
+    "members": {
+      "outputs/37_roberta/base/config.json": {
+        "bytes": 482,
+        "sha256": "82ba49810e6441735e696033ac2512ee09da555507b2917ac3865b202d592cc3"
+      },
+      "outputs/37_roberta/base/merges.txt": {
+        "bytes": 456318,
+        "sha256": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5"
+      },
+      "outputs/37_roberta/base/model.safetensors": {
+        "bytes": 1421700479,
+        "sha256": "047c85f0b96269cd62e6f732644f067004eebd95af5b5d35965ae2528f13bf38"
+      },
+      "outputs/37_roberta/base/tokenizer.json": {
+        "bytes": 1355863,
+        "sha256": "847bbeab6174d66a88898f729d52fa8d355fafe1bea101cf960dd404581df70e"
+      },
+      "outputs/37_roberta/base/tokenizer_config.json": {
+        "bytes": 25,
+        "sha256": "994f46754c5bf4014f1aa92d34b1374319c3a6b3f702105cd5b742beaecd18ce"
+      },
+      "outputs/37_roberta/base/vocab.json": {
+        "bytes": 898823,
+        "sha256": "9e7f63c2d15d666b52e21d250d2e513b87c9b713cfa6987a82ed89e5e6e50655"
+      }
+    }
+  },
+  "10_matcher.npz": {
+    "bytes": 11680,
+    "sha256": "8cca6a2f6e19748a42c4995be5433140ad0c7aa8306a3900413c40b52451f5e0"
+  }
+}

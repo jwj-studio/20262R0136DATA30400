@@ -1,0 +1,21 @@
+{
+  "data/project_release/catalog.json": "8862de3da0ad211eae04beff4dfeecabbc4ba68a346e014b63670bb9362f440d",
+  "data/project_release/category_taxonomy.txt": "aeb6d7ed977ca6dc7525460e7ba9a5187d1c74f2b6ad0e201bfcbf5cc9db872f",
+  "data/project_release/test_queries.json": "3f175c4a9517df20b15547b04f5ac556ccee56c51862d0ebc0705477429d87a8",
+  "data/project_release/train_gold.json": "8802f520f524f430ab796fc15ab14bb6acc6f6d0c414573faf5258798df4c80c",
+  "outputs/36_bert_electra_only/bert/config.json": "7160e1553ad2ca51d8c1cb066be533db31826e12d173824c1bb0cb1a4f187d20",
+  "outputs/36_bert_electra_only/bert/model.safetensors": "68d45e234eb4a928074dfd868cead0219ab85354cc53d20e772753c6bb9169d3",
+  "outputs/36_bert_electra_only/bert/tokenizer.json": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98",
+  "outputs/36_bert_electra_only/bert/tokenizer_config.json": "a025160ef0431f1a392f6f050c1310f4c5d9fb6f275932dbccba73c4d214bf10",
+  "outputs/36_bert_electra_only/bert/vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+  "outputs/36_bert_electra_only/electra_base/config.json": "0a2f56f315dfa0c24d29126fc645031dedb65789c8ac73df486404501c4cdabb",
+  "outputs/36_bert_electra_only/electra_base/pytorch_model.bin": "ff381b988006468d184eb8c1c090be15553155daa960587e8d86465969f1a0c1",
+  "outputs/36_bert_electra_only/electra_base/tokenizer.json": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98",
+  "outputs/36_bert_electra_only/electra_base/tokenizer_config.json": "a025160ef0431f1a392f6f050c1310f4c5d9fb6f275932dbccba73c4d214bf10",
+  "outputs/37_roberta/base/config.json": "82ba49810e6441735e696033ac2512ee09da555507b2917ac3865b202d592cc3",
+  "outputs/37_roberta/base/merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+  "outputs/37_roberta/base/model.safetensors": "047c85f0b96269cd62e6f732644f067004eebd95af5b5d35965ae2528f13bf38",
+  "outputs/37_roberta/base/tokenizer.json": "847bbeab6174d66a88898f729d52fa8d355fafe1bea101cf960dd404581df70e",
+  "outputs/37_roberta/base/tokenizer_config.json": "994f46754c5bf4014f1aa92d34b1374319c3a6b3f702105cd5b742beaecd18ce",
+  "outputs/37_roberta/base/vocab.json": "9e7f63c2d15d666b52e21d250d2e513b87c9b713cfa6987a82ed89e5e6e50655"
+}

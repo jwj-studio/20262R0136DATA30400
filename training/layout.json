@@ -1,0 +1,20 @@
+{
+  "01_hybrid_retrieval": "36_bert_electra_only",
+  "02_roberta": "37_roberta",
+  "03_multiview": "39_joint_aspect",
+  "04_category_graph": "39_joint_aspect",
+  "05_attributes": "39_joint_aspect",
+  "06_catalog_expansion": "39_joint_aspect",
+  "07_review_scoring": "39_joint_aspect",
+  "07_review_scoring/baseline": "39_joint_aspect/review57",
+  "08_context_reranking": "39_joint_aspect/mining61",
+  "09_reference_training": "39_joint_aspect/warm67",
+  "10_reference_search": "39_joint_aspect/expand72",
+  "11_review_ensemble": "39_joint_aspect/expand72/review73",
+  "12_candidate_search": "39_joint_aspect/expand72/search78",
+  "13_ranking": "39_joint_aspect/expand72/search78",
+  "14_refinement": "final89",
+  "14_refinement/package": "final89/package",
+  "analysis/roberta": "37_roberta",
+  "analysis/retrieval": "39_joint_aspect"
+}

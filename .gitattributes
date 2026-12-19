@@ -1,0 +1,7 @@
+*.py text eol=lf
+*.sh text eol=lf
+*.npz binary
+*.npy binary
+*.pdf binary
+*.png binary
+artifacts/lambdarank.txt -text
