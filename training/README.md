@@ -1,6 +1,6 @@
 # Training and candidate generation
 
-For the scored submission, run **python main.py** at the repository root. It reproduces the joint model from the supplied intermediates. This directory contains the optional workflow that generated the upstream scores. The [model notes](../docs/models.md) identify the three public checkpoints.
+For the scored submission, run **python main.py** at the repository root. It reproduces the joint model from the supplied intermediates. This directory contains the optional workflow that generated the upstream scores. The [model notes](../README.md#pretrained-checkpoints) identify the three public checkpoints.
 
 ## Inspect the workflow
 
@@ -57,7 +57,7 @@ Use a separate checkout with ample disk space. The original system used Windows,
 python training/rebuild.py --execute
 ~~~
 
-GPU training can vary across runs. Historical drift checks print warnings for differences from original checkpoints, validation counts or earlier predictions. Input integrity, shape and split checks remain mandatory. The previous raw-data run reached BM25 retrieval and was stopped before transformer training. The complete GPU schedule has not been verified end to end. The verified entry point uses the included intermediate data.
+GPU training can vary across runs. The full training schedule has not been verified end to end.
 
 ## Exporting the intermediate files
 
