@@ -2,48 +2,104 @@
 
 **Kaggle public Recall@10 · 0.88165** on the joint ranking submission.
 
-Given five reviews, the system ranks ten distinct products from a catalog of 50,000. BM25 and BERT retrieve candidates. ELECTRA, RoBERTa and review-level models refine the shortlist. For each of 19,858 queries, the final ranker combines 61 features across 40 candidates, then adjusts scores using metadata and competition across queries.
+## Run the project
 
-![Retrieval, reranking and joint scoring pipeline](assets/pipeline.png)
+**To reproduce the submitted CSV, use option A.** For inference from the original course files, use option C.
 
-## Quick start
+| Option | What runs | Download from [Google Drive](https://drive.google.com/drive/folders/1c3PssBsvvbV-h64_2hsEKXahMG8qDVNt?usp=sharing) | Course files |
+|---|---|---|---|
+| [A. CPU reproduction](#a-cpu-reproduction) | Final ranking from bundled intermediates | None | None |
+| [B. CPU replay](#b-cpu-replay) | Saved classifier and rankers on the same intermediates | Files 07 and 10 (5.1 MB) | None |
+| [C. GPU inference](#c-gpu-inference) | Retrieval through final ranking with frozen weights | All ten numbered files (10.84 GB) | Four original files |
 
-Run from the repository root with 64-bit Python 3.12 in a fresh environment. The default CPU run uses the [included intermediates](artifacts/manifest.json). It needs no external data or weights. On Linux, LightGBM requires an OpenMP runtime.
+### Setup
+
+Open a terminal in the repository root, the folder containing `main.py`. Use a fresh 64-bit Python 3.12 environment. On Linux, LightGBM also requires an OpenMP runtime.
 
 ~~~sh
 python -m pip install -r requirements.txt
+~~~
+
+### A. CPU reproduction
+
+~~~sh
 python main.py
 ~~~
 
-The program checks the inputs and writes `outputs/2022320325_final.csv`. Keep all queries together because the final adjustment compares products across queries.
+Open `outputs/2022320325_final.csv` for the predictions. The program verifies the [bundled files](artifacts/manifest.json) and the final CSV checksum. Expect 19,858 rows with ten distinct product IDs per query. **You can stop here** if you only need the submitted predictions.
 
-## Saved weights
+### Download and placement for B and C
 
-Download the files you need from [Google Drive](https://drive.google.com/drive/folders/1c3PssBsvvbV-h64_2hsEKXahMG8qDVNt?usp=sharing) into `../Drive_Weight/` beside the repository. Keep ZIP files intact. All scripts and the [weight checksums](inference_steps/weights.json) are in this repository.
+1. Open [Drive_Weight on Google Drive](https://drive.google.com/drive/folders/1c3PssBsvvbV-h64_2hsEKXahMG8qDVNt?usp=sharing). Select the numbered files listed for your option. The repository already includes the Python scripts and [checksums](inference_steps/weights.json).
+2. Create `Drive_Weight` **beside the repository folder**. For example, if `main.py` is in `C:/work/DATA304_final/`, put `07_fusion.zip` in `C:/work/Drive_Weight/`.
+3. If Drive packages the download in an extra ZIP, unpack only that outer layer. Keep the numbered ZIPs intact, directly inside `Drive_Weight/`. Avoid a nested `Drive_Weight/Drive_Weight/` folder.
+4. For C only, obtain the unmodified course release separately and put the four files directly in `data/project_release/` as shown below.
 
-**Replay the final ranking on CPU.** Download only `07_fusion.zip` and `10_matcher.npz` (5.1 MB total). This uses the included candidates and encoder scores with the saved classifier and rankers. Choose a fresh output path on each run.
+~~~text
+work/
+    DATA304_final/             (your clone can have any name)
+    |   main.py
+    |   requirements.txt
+    |   scripts/
+    |   artifacts/
+    Drive_Weight/              (B needs only 07 and 10)
+    |   01_retrieval_ce.zip
+    |   02_roberta.zip
+    |   03_category.zip
+    |   04_review.zip
+    |   05_review_roberta.zip
+    |   06_full.zip
+    |   07_fusion.zip
+    |   08_public_bert_electra.zip
+    |   09_public_roberta.zip
+    |   10_matcher.npz
+    data/                      (C only)
+        project_release/
+            catalog.json
+            category_taxonomy.txt
+            test_queries.json
+            train_gold.json
+~~~
+
+### B. CPU replay
+
+From the repository root, load the saved rankers and classifier with the included candidate and encoder scores.
 
 ~~~sh
 python scripts/replay.py --output outputs/verified_joint.csv
 ~~~
 
-**Verify or extract the full bundle.** Download all ten numbered files. The first command checks the archives and their contents. The second also extracts to a new directory. Both scripts accept `--weights PATH` for a different download location.
+The script verifies both downloads and writes `outputs/verified_joint.csv`. On repeat runs, choose a new filename to avoid overwriting an existing CSV. If your files are elsewhere, add `--weights "D:/models/Drive_Weight"`.
 
-~~~sh
-python scripts/restore.py
-python scripts/restore.py ../restored_89joint
-~~~
+### C. GPU inference
 
-## Optional GPU inference and training
-
-For inference, use the ten numbered files, a BF16-capable CUDA GPU, compatible PyTorch and 30 GB of free space. Place `catalog.json`, `train_gold.json`, `test_queries.json` and `category_taxonomy.txt` in `../data/project_release/`. Extraction is automatic.
+Use a BF16-capable CUDA GPU and allow 30 GB of additional free space. Install the training dependencies with a CUDA-enabled build of the pinned PyTorch version. The hardware check should print `True`.
 
 ~~~sh
 python -m pip install -r training/requirements.txt
+python -c "import torch; print(torch.cuda.is_available() and torch.cuda.is_bf16_supported())"
 python main.py --inference
 ~~~
 
-For training from the original checkpoints, see the [training guide](training/README.md). Only the initial stages of the raw-data GPU workflows have been verified.
+The launcher extracts weights automatically into a new or empty `../inference_89joint/` workspace. Keep this directory private because it contains course data. Predictions go to `outputs/89joint_inference.csv`. Only the initial GPU stages have been verified.
+
+If your folders differ from the example, supply the directories explicitly. Replace these example paths with your own.
+
+~~~sh
+python main.py --inference --weights "D:/models/Drive_Weight" --release "D:/data/project_release" --work-dir "D:/runs/inference_89joint"
+~~~
+
+To resume an interrupted run, repeat the same command with `--resume` using the same inputs, code and workspace containing `progress.json`.
+
+### Optional weight checks and training
+
+With all ten files present, run `python scripts/restore.py` to verify the full bundle. To also extract a standalone copy, run `python scripts/restore.py ../restored_89joint` with a new destination. Neither step is required for inference. For training from the original checkpoints, see the [training guide](training/README.md).
+
+## Pipeline
+
+Given five reviews, the system ranks ten distinct products from a catalog of 50,000. BM25 and BERT retrieve candidates. ELECTRA, RoBERTa and review-level models refine the shortlist. For each of 19,858 queries, the final ranker combines 61 features across 40 candidates, then adjusts scores using metadata and competition across queries.
+
+![Retrieval, reranking and joint scoring pipeline](assets/pipeline.png)
 
 ## Reproducibility
 
