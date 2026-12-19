@@ -22,9 +22,19 @@ python -m pip install -r requirements.txt
 
 ### A. CPU reproduction
 
+After setup, run **one** of these equivalent commands from the repository root.
+
 ~~~sh
+# Linux, macOS or Git Bash on Windows
+sh run_all.sh
+~~~
+
+~~~powershell
+# Windows PowerShell or any terminal with Python
 python main.py
 ~~~
+
+[run_all.sh](run_all.sh) switches to the repository root and passes all arguments to [main.py](main.py). It uses the active environment's `python` by default. To select a different interpreter, run `PYTHON=python3 sh run_all.sh`.
 
 Open `outputs/2022320325_final.csv` for the predictions. The program verifies the [bundled files](artifacts/manifest.json) and the final CSV checksum. Expect 19,858 rows with ten distinct product IDs per query. **You can stop here** if you only need the submitted predictions.
 
@@ -47,6 +57,8 @@ python -m pip install -r training/requirements.txt
 python -c "import torch; print(torch.cuda.is_available() and torch.cuda.is_bf16_supported())"
 python main.py --inference --download
 ~~~
+
+For the same GPU run via the shell script, replace the last command with `sh run_all.sh --inference --download`.
 
 Predictions go to `outputs/89joint_inference.csv`. Only the initial GPU stages have been verified. Keep the new or empty `../inference_89joint/` workspace private because it contains course data.
 
@@ -143,6 +155,7 @@ The training workflow uses the course release for task-specific training. [Input
 
 | Path | Contents |
 |---|---|
+| [run_all.sh](run_all.sh), [main.py](main.py) | Shell and Python entry points for CPU reproduction and GPU inference |
 | [src/](src/) | Feature construction, ranking, joint scoring and evaluation |
 | [artifacts/](artifacts/) | Candidate IDs, numeric review metadata, encoder scores and rankers. No raw review text. |
 | [scripts/](scripts/) | Export, weight verification, extraction and replay |
