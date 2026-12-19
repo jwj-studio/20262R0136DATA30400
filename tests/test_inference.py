@@ -55,3 +55,29 @@ class InferenceTests(unittest.TestCase):
                 self.assertEqual(sha, members[name])
         self.assertIn("10_matcher.npz", payload)
         self.assertEqual(len(members), 71)
+
+    def test_inference_download_precedes_staging(self):
+        import sys
+        from unittest.mock import Mock
+        import main
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            release = root / "release"
+            release.mkdir()
+            for key in json.loads((inference.TRAINING / "inputs.json").read_text()):
+                if key.startswith("data/"):
+                    (release / Path(key).name).touch()
+            weights = root / "weights"
+            work = root / "work"
+            argv = ["main.py", "--inference", "--download", "--release", str(release),
+                    "--work-dir", str(work), "--weights", str(weights)]
+            events = []
+            with (patch.object(sys, "argv", argv),
+                  patch.dict(sys.modules, {"torch": Mock()}),
+                  patch("scripts.download_weights.download", side_effect=events.append),
+                  patch.object(inference, "stage_files", side_effect=lambda *a: events.append(a)),
+                  patch.object(inference, "schedule", return_value=[]),
+                  patch.object(inference, "finish")):
+                main.main()
+            self.assertEqual(events, [weights, (work.resolve(), release.resolve(), weights.resolve())])

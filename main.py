@@ -31,6 +31,7 @@ def main():
     parser.add_argument("--evaluate", action="store_true", help="Run five-fold validation of 83A")
     parser.add_argument("--inference", action="store_true", help="GPU inference from course data and Drive_Weight")
     parser.add_argument("--release", type=Path, default=data.ROOT.parent / "data/project_release")
+    parser.add_argument("--download", action="store_true", help="Fetch missing weights before --inference")
     parser.add_argument("--weights", type=Path, default=data.ROOT.parent / "Drive_Weight")
     parser.add_argument("--work-dir", type=Path, default=data.ROOT.parent / "inference_89joint")
     parser.add_argument("--resume", action="store_true", help="Continue an interrupted inference run")
@@ -41,6 +42,8 @@ def main():
         from inference import infer
         infer(args)
         return
+    if args.download:
+        parser.error("--download requires --inference")
     if args.resume:
         parser.error("--resume requires --inference")
     seed_everything()

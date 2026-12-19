@@ -9,19 +9,23 @@ import zipfile
 
 REPO = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--download", action="store_true", help="Fetch missing replay weights")
 parser.add_argument("--weights", type=Path, default=REPO.parent / "Drive_Weight")
 parser.add_argument("--output", type=Path, default=REPO / "outputs/verified_joint.csv")
 args = parser.parse_args()
 if args.output.exists():
     parser.error("Choose a new output CSV path")
+sys.path.insert(0, str(REPO))
 root = args.weights
+if args.download:
+    from scripts.download_weights import download
+    download(root, minimal=True)
 manifest = json.loads((REPO / "inference_steps/weights.json").read_text("utf8"))
 for name in ("07_fusion.zip", "10_matcher.npz"):
     with (root / name).open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != manifest[name]["sha256"]:
             parser.error(f"SHA-256 mismatch for {name}")
 
-sys.path.insert(0, str(REPO))
 import main
 import lightgbm
 import numpy as np

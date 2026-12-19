@@ -178,6 +178,14 @@ def infer(args):
         if any(work.iterdir()):
             raise FileExistsError(f"Use an empty work directory or --resume for {work}")
         done = []
+    if args.download:
+        from scripts.download_weights import download
+        for rel in json.loads((TRAINING / "inputs.json").read_text()):
+            source = args.release / Path(rel).name
+            if rel.startswith("data/") and not source.is_file():
+                raise FileNotFoundError(f"Missing course file {source}")
+        download(args.weights)
+    if not args.resume:
         marker.write_text("[]")
     print("Checking course inputs and weights", flush=True)
     stage_files(work, args.release.resolve(), args.weights.resolve())

@@ -28,12 +28,55 @@ python main.py
 
 Open `outputs/2022320325_final.csv` for the predictions. The program verifies the [bundled files](artifacts/manifest.json) and the final CSV checksum. Expect 19,858 rows with ten distinct product IDs per query. **You can stop here** if you only need the submitted predictions.
 
-### Download and placement for B and C
+### B. CPU replay
 
-1. Open [Drive_Weight on Google Drive](https://drive.google.com/drive/folders/1c3PssBsvvbV-h64_2hsEKXahMG8qDVNt?usp=sharing). Select the numbered files listed for your option. The repository already includes the Python scripts and [checksums](inference_steps/weights.json).
-2. Create `Drive_Weight` **beside the repository folder**. For example, if `main.py` is in `C:/work/DATA304_final/`, put `07_fusion.zip` in `C:/work/Drive_Weight/`.
-3. If Drive packages the download in an extra ZIP, unpack only that outer layer. Keep the numbered ZIPs intact, directly inside `Drive_Weight/`. Avoid a nested `Drive_Weight/Drive_Weight/` folder.
-4. For C only, obtain the unmodified course release separately and put the four files directly in `data/project_release/` as shown below.
+~~~sh
+python scripts/replay.py --download --output outputs/verified_joint.csv
+~~~
+
+This downloads only `07_fusion.zip` and `10_matcher.npz` (5.1 MB), then runs the saved classifier and rankers on the bundled candidates and encoder scores. Choose a new output filename on repeat runs.
+
+### C. GPU inference
+
+1. Place the four original course files in `../data/project_release/` beside the repository, as shown [below](#folder-layout). You must obtain them separately.
+2. Use a CUDA GPU with BF16 support and a CUDA-enabled build of the pinned PyTorch version. Allow 10.84 GB for downloads plus 30 GB of working space. Check that the second command prints `True`.
+3. Run inference from the repository root. The last command fetches all missing weights, extracts them and starts scoring.
+
+~~~sh
+python -m pip install -r training/requirements.txt
+python -c "import torch; print(torch.cuda.is_available() and torch.cuda.is_bf16_supported())"
+python main.py --inference --download
+~~~
+
+Predictions go to `outputs/89joint_inference.csv`. Only the initial GPU stages have been verified. Keep the new or empty `../inference_89joint/` workspace private because it contains course data.
+
+For custom paths, replace the example directories below. To resume scoring, append `--resume` to the same command with unchanged inputs and a workspace containing `progress.json`.
+
+~~~sh
+python main.py --inference --download --weights "D:/models/Drive_Weight" --release "D:/data/project_release" --work-dir "D:/runs/inference_89joint"
+~~~
+
+### Download weights separately
+
+For advance setup, choose **one** command. The downloader uses only the Python 3.12 standard library.
+
+~~~sh
+# CPU replay only
+python scripts/download_weights.py --minimal
+
+# All ten files for GPU inference
+python scripts/download_weights.py
+~~~
+
+- Downloads go to `../Drive_Weight/` by default. Pass `--weights PATH` to use the same custom folder for downloading and running.
+- Existing files with matching [SHA-256 checksums](inference_steps/weights.json) are skipped. Rerun after an interruption to resume `.part` files where supported. Run one downloader per folder. If verification fails, move the reported file aside before retrying.
+- For offline runs after downloading, omit `--download` from B or C. Option A never downloads weights.
+
+### Folder layout
+
+The downloader creates `Drive_Weight` **beside the repository**. For example, if `main.py` is in `C:/work/DATA304_final/`, the fusion archive belongs at `C:/work/Drive_Weight/07_fusion.zip`.
+
+If Drive limits automated access, [download manually](https://drive.google.com/drive/folders/1c3PssBsvvbV-h64_2hsEKXahMG8qDVNt?usp=sharing). Extract only the outer ZIP that Drive may add. Leave the numbered archives intact and avoid nesting `Drive_Weight/Drive_Weight/`.
 
 ~~~text
 work/
@@ -60,36 +103,6 @@ work/
             test_queries.json
             train_gold.json
 ~~~
-
-### B. CPU replay
-
-From the repository root, load the saved rankers and classifier with the included candidate and encoder scores.
-
-~~~sh
-python scripts/replay.py --output outputs/verified_joint.csv
-~~~
-
-The script verifies both downloads and writes `outputs/verified_joint.csv`. On repeat runs, choose a new filename to avoid overwriting an existing CSV. If your files are elsewhere, add `--weights "D:/models/Drive_Weight"`.
-
-### C. GPU inference
-
-Use a BF16-capable CUDA GPU and allow 30 GB of additional free space. Install the training dependencies with a CUDA-enabled build of the pinned PyTorch version. The hardware check should print `True`.
-
-~~~sh
-python -m pip install -r training/requirements.txt
-python -c "import torch; print(torch.cuda.is_available() and torch.cuda.is_bf16_supported())"
-python main.py --inference
-~~~
-
-The launcher extracts weights automatically into a new or empty `../inference_89joint/` workspace. Keep this directory private because it contains course data. Predictions go to `outputs/89joint_inference.csv`. Only the initial GPU stages have been verified.
-
-If your folders differ from the example, supply the directories explicitly. Replace these example paths with your own.
-
-~~~sh
-python main.py --inference --weights "D:/models/Drive_Weight" --release "D:/data/project_release" --work-dir "D:/runs/inference_89joint"
-~~~
-
-To resume an interrupted run, repeat the same command with `--resume` using the same inputs, code and workspace containing `progress.json`.
 
 ### Optional weight checks and training
 
